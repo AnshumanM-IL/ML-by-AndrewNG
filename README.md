@@ -7,29 +7,80 @@ Technical reference and execution guide for the three supervised learning pipeli
 Each track isolates preprocessing, parameter estimation, and downstream serialization or evaluation inside a self-contained Jupyter notebook:
 
 ```mermaid
+%%{init: {
+  "theme": "base",
+  "flowchart": { "curve": "basis", "nodeSpacing": 50, "rankSpacing": 70, "padding": 24, "htmlLabels": true },
+  "themeVariables": {
+    "fontFamily": "Inter, Segoe UI, Helvetica, Arial, sans-serif",
+    "fontSize": "15px",
+    "lineColor": "#64748b",
+    "edgeLabelBackground": "#ffffff"
+  }
+}}%%
 flowchart TD
-  subgraph group_logistic_classification["Logistic Classification"]
-    node_titanic_data_preparation["Titanic data preparation<br/>[LogR_model.ipynb]"]
-    node_classifier_training["Classifier training<br/>[LogR_model.ipynb]"]
-    node_evaluation_and_tuning["Evaluation and tuning<br/>[LogR_model.ipynb]"]
+
+  subgraph slr_pipeline["<b>SLR</b> &nbsp;·&nbsp; Simple Linear Regression<br/><span style='font-size:12px;font-weight:400'>SLR_Model.ipynb</span>"]
+    direction TB
+    slr_prep(["<b>01 · Data Ingestion</b><br/><span style='font-size:12px'>Tensor formatting<br/><i>simple_data.csv</i></span>"])
+    slr_train("<b>02 · Optimization</b><br/><span style='font-size:12px'>Iterative gradient descent<br/>Parameter convergence loop</span>")
+    slr_eval[["<b>03 · Evaluation</b><br/><span style='font-size:12px'>Residuals, MSE &amp; cost diagnostics<br/>Loss &amp; fit evaluation</span>"]]
   end
 
-  subgraph group_multiple_linear_regression["Multiple Linear Regression"]
-    node_house_data_preparation["House data preparation<br/>[Mf_SLR.ipynb]"]
-    node_feature_scaling_and_regression["Feature scaling and regression<br/>[Mf_SLR.ipynb]"]
-    node_model_artifact["Model artifact<br/>[Mf_SLR.ipynb]"]
+  subgraph mlr_pipeline["<b>MLR</b> &nbsp;·&nbsp; Multiple Linear Regression<br/><span style='font-size:12px;font-weight:400'>Mf_SLR.ipynb</span>"]
+    direction TB
+    mlr_prep(["<b>01 · Feature Ingestion</b><br/><span style='font-size:12px'>Multivariate housing data<br/>Design matrix construction</span>"])
+    mlr_train("<b>02 · Standardization &amp; Fit</b><br/><span style='font-size:12px'>Z-score feature scaling<br/>Conditioned gradient optimization</span>")
+    mlr_eval[("<b>03 · Model Artifact</b><br/><span style='font-size:12px'>Serialized parameters &amp; scaler<br/>Persistent inference state</span>")]
   end
 
-  subgraph group_simple_linear_regression["Simple Linear Regression"]
-    node_sample_data_preparation["Sample data preparation<br/>[SLR_Model.ipynb]"]
-    node_gradient_descent_training["Gradient descent training<br/>[SLR_Model.ipynb]"]
+  subgraph log_pipeline["<b>LR</b> &nbsp;·&nbsp; Logistic Classification<br/><span style='font-size:12px;font-weight:400'>LogR_model.ipynb</span>"]
+    direction TB
+    log_prep(["<b>01 · Preprocessing</b><br/><span style='font-size:12px'>Tabular Titanic data<br/>Feature encoding &amp; target split</span>"])
+    log_train("<b>02 · Optimization</b><br/><span style='font-size:12px'>Log-loss &amp; sigmoid<br/>Probabilistic decision boundary</span>")
+    log_eval[["<b>03 · Calibration &amp; Audit</b><br/><span style='font-size:12px'>Threshold calibration<br/>Classification metric tuning</span>"]]
   end
 
-  node_titanic_data_preparation -->|"prepares training data"| node_classifier_training
-  node_classifier_training -->|"predicts and evaluates"| node_evaluation_and_tuning
-  node_house_data_preparation -->|"prepares features"| node_feature_scaling_and_regression
-  node_feature_scaling_and_regression -->|"saves model artifact"| node_model_artifact
-  node_sample_data_preparation -->|"prepares training data"| node_gradient_descent_training
+  slr_prep -->|"feature & target vectors"| slr_train
+  slr_train -->|"parameter estimates"| slr_eval
+  slr_eval -.->|"hyperparameter & learning-rate feedback"| slr_train
+
+  mlr_prep -->|"normalized feature matrix"| mlr_train
+  mlr_train -->|"fitted weights & scaling stats"| mlr_eval
+
+  log_prep -->|"design matrix & binary labels"| log_train
+  log_train -->|"estimated class probabilities"| log_eval
+
+  %% Lane containers
+  classDef slrLane fill:#f5f9ff,stroke:#2563eb,stroke-width:2.5px,color:#0b1b3a,rx:14,ry:14
+  classDef mlrLane fill:#fffaf0,stroke:#d97706,stroke-width:2.5px,color:#3b2406,rx:14,ry:14
+  classDef logLane fill:#f4fcf6,stroke:#16a34a,stroke-width:2.5px,color:#06301a,rx:14,ry:14
+
+  %% Nodes
+  classDef slrNode fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#0b1b3a
+  classDef mlrNode fill:#fde7b8,stroke:#d97706,stroke-width:1.5px,color:#3b2406
+  classDef logNode fill:#c9f2d5,stroke:#16a34a,stroke-width:1.5px,color:#06301a
+
+  %% Output / terminal nodes get a heavier border
+  classDef slrOut fill:#bfdbfe,stroke:#1d4ed8,stroke-width:3px,color:#0b1b3a
+  classDef mlrOut fill:#fcd68a,stroke:#b45309,stroke-width:3px,color:#3b2406
+  classDef logOut fill:#a7ebbd,stroke:#15803d,stroke-width:3px,color:#06301a
+
+  class slr_pipeline slrLane
+  class mlr_pipeline mlrLane
+  class log_pipeline logLane
+
+  class slr_prep,slr_train slrNode
+  class mlr_prep,mlr_train mlrNode
+  class log_prep,log_train logNode
+  class slr_eval slrOut
+  class mlr_eval mlrOut
+  class log_eval logOut
+
+  %% Edge colors per lane (order = order of links above)
+  linkStyle 0,1 stroke:#2563eb,stroke-width:2.5px
+  linkStyle 2 stroke:#2563eb,stroke-width:2px,stroke-dasharray:6 5
+  linkStyle 3,4 stroke:#d97706,stroke-width:2.5px
+  linkStyle 5,6 stroke:#16a34a,stroke-width:2.5px
 ```
 
 ## Module Specifications
