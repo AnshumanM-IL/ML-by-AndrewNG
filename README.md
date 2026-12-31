@@ -1,4 +1,4 @@
-# Machine Learning Specialization — Supervised Pipelines & Data Analysis
+# ML Specialization — Supervised Pipelines & Data Analysis
 
 Technical reference and execution guide for the three supervised learning pipelines implemented in this repository: univariate linear regression (`SLR_Model.ipynb`), scaled multivariate linear regression (`Mf_SLR.ipynb`), and binary logistic classification (`LogR_model.ipynb`).
 
